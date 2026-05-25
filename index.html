@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Tasks</title>
+<style>
+  :root {
+    --primary: #6c63ff;
+    --primary-dark: #5a52d5;
+    --primary-light: #ede9ff;
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --border: #e2e4e9;
+    --text: #1a1a2e;
+    --text-muted: #6b7280;
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+
+    /* Priority */
+    --high-bg: #fff1f2; --high: #e11d48;
+    --mid-bg:  #fffbeb; --mid:  #d97706;
+    --low-bg:  #f0fdf4; --low:  #16a34a;
+
+    /* Status */
+    --todo-bg: #f1f5f9;   --todo:   #64748b;
+    --wip-bg:  #eff6ff;   --wip:    #2563eb;
+    --done-bg: #f0fdf4;   --done:   #16a34a;
+
+    /* Category */
+    --sns-bg:     #f5f3ff; --sns:     #7c3aed;
+    --ad-bg:      #fff7ed; --ad:      #ea580c;
+    --content-bg: #eff6ff; --content: #1d4ed8;
+    --event-bg:   #fdf2f8; --event:   #be185d;
+    --mail-bg:    #f0fdfa; --mail:    #0f766e;
+    --other-bg:   #f8fafc; --other:   #64748b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .logo svg { width: 28px; height: 28px; }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  /* ── Main ── */
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+  /* ── Summary ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 700px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .summary-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .summary-card .label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .summary-card .value { font-size: 28px; font-weight: 700; }
+  .summary-card.all    .value { color: var(--primary); }
+  .summary-card.wip    .value { color: var(--wip); }
+  .summary-card.today  .value { color: var(--high); }
+  .summary-card.done   .value { color: var(--done); }
+
+  /* ── Filters ── */
+  .filter-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 54px;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    width: 16px; height: 16px;
+  }
+  #search {
+    width: 100%;
+    padding: 7px 10px 7px 32px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    background: var(--bg);
+  }
+  #search:focus { border-color: var(--primary); background: #fff; }
+
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-muted);
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .sort-select {
+    padding: 6px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    cursor: pointer;
+  }
+  .sort-select:focus { border-color: var(--primary); }
+
+  /* ── Task List ── */
+  .task-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .task-count { font-size: 13px; color: var(--text-muted); }
+
+  #task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+  .empty-state svg { width: 56px; height: 56px; margin-bottom: 14px; opacity: 0.3; }
+
+  /* ── Task Card ── */
+  .task-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: box-shadow 0.15s, transform 0.1s;
+    border-left: 4px solid transparent;
+  }
+  .task-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+  .task-card.status-done { opacity: 0.7; }
+  .task-card.priority-高 { border-left-color: var(--high); }
+  .task-card.priority-中 { border-left-color: var(--mid); }
+  .task-card.priority-低 { border-left-color: var(--low); }
+
+  .task-checkbox {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+
+  .task-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+  .status-done .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+  .task-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  /* Category badges */
+  .badge-cat-SNS      { background: var(--sns-bg);     color: var(--sns); }
+  .badge-cat-広告      { background: var(--ad-bg);      color: var(--ad); }
+  .badge-cat-コンテンツ { background: var(--content-bg); color: var(--content); }
+  .badge-cat-イベント   { background: var(--event-bg);   color: var(--event); }
+  .badge-cat-メール     { background: var(--mail-bg);    color: var(--mail); }
+  .badge-cat-その他     { background: var(--other-bg);   color: var(--other); }
+  /* Priority badges */
+  .badge-pri-高 { background: var(--high-bg); color: var(--high); }
+  .badge-pri-中 { background: var(--mid-bg);  color: var(--mid); }
+  .badge-pri-低 { background: var(--low-bg);  color: var(--low); }
+  /* Status badges */
+  .badge-status-未着手 { background: var(--todo-bg); color: var(--todo); }
+  .badge-status-進行中 { background: var(--wip-bg);  color: var(--wip); }
+  .badge-status-完了   { background: var(--done-bg); color: var(--done); }
+
+  .due-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: auto;
+  }
+  .due-date.overdue { color: var(--high); font-weight: 700; }
+  .due-date svg { width: 12px; height: 12px; }
+
+  .task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+  .btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    transition: background 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+  }
+  .btn-icon:hover { background: var(--bg); color: var(--text); }
+  .btn-icon.delete:hover { background: var(--high-bg); color: var(--high); }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; }
+
+  .btn-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: var(--text-muted);
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .btn-close:hover { background: var(--bg); color: var(--text); }
+
+  .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+
+  label { font-size: 13px; font-weight: 600; color: var(--text); }
+  label .req { color: var(--high); margin-left: 2px; }
+
+  input[type="text"], input[type="date"], textarea, select {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .btn-secondary {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #1a1a2e;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 300;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── Confirm Dialog ── */
+  .confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+  }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 28px;
+    max-width: 360px;
+    width: 90%;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    animation: slideUp 0.2s ease;
+  }
+  .confirm-box h3 { font-size: 16px; margin-bottom: 8px; }
+  .confirm-box p  { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+  .confirm-btns   { display: flex; gap: 10px; justify-content: center; }
+  .btn-danger {
+    background: var(--high);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-danger:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="28" height="28" rx="7" fill="#6c63ff"/>
+      <path d="M7 10h14M7 14h10M7 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Marketing Tasks
+  </div>
+  <button class="btn-primary" id="btn-new">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    新規タスク
+  </button>
+</header>
+
+<!-- Main -->
+<main>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="summary-card all">
+      <span class="label">全タスク</span>
+      <span class="value" id="sum-all">0</span>
+    </div>
+    <div class="summary-card wip">
+      <span class="label">進行中</span>
+      <span class="value" id="sum-wip">0</span>
+    </div>
+    <div class="summary-card today">
+      <span class="label">本日期限</span>
+      <span class="value" id="sum-today">0</span>
+    </div>
+    <div class="summary-card done">
+      <span class="label">完了</span>
+      <span class="value" id="sum-done">0</span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-panel">
+    <div class="filter-row">
+      <span class="filter-label">検索</span>
+      <div class="search-wrap">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="text" id="search" placeholder="タスクを検索…">
+      </div>
+      <select class="sort-select" id="sort">
+        <option value="due">期限順</option>
+        <option value="priority">優先度順</option>
+        <option value="created">作成日順</option>
+        <option value="status">ステータス順</option>
+      </select>
+    </div>
+    <div class="filter-row" id="filter-category">
+      <span class="filter-label">カテゴリ</span>
+      <span class="chip active" data-value="">すべて</span>
+      <span class="chip" data-value="SNS">SNS</span>
+      <span class="chip" data-value="広告">広告</span>
+      <span class="chip" data-value="コンテンツ">コンテンツ</span>
+      <span class="chip" data-value="イベント">イベント</span>
+      <span class="chip" data-value="メール">メール</span>
+      <span class="chip" data-value="その他">その他</span>
+    </div>
+    <div class="filter-row" id="filter-status">
+      <span class="filter-label">状態</span>
+      <span class="chip active" data-value="">すべて</span>
+      <span class="chip" data-value="未着手">未着手</span>
+      <span class="chip" data-value="進行中">進行中</span>
+      <span class="chip" data-value="完了">完了</span>
+    </div>
+    <div class="filter-row" id="filter-priority">
+      <span class="filter-label">優先度</span>
+      <span class="chip active" data-value="">すべて</span>
+      <span class="chip" data-value="高">高</span>
+      <span class="chip" data-value="中">中</span>
+      <span class="chip" data-value="低">低</span>
+    </div>
+  </div>
+
+  <!-- Task list -->
+  <div class="task-header">
+    <span class="task-count" id="task-count">0件</span>
+  </div>
+  <div id="task-list"></div>
+
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">新規タスク</span>
+      <button class="btn-close" id="btn-modal-close">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="task-id">
+      <div class="form-group">
+        <label for="task-title">タスク名<span class="req">*</span></label>
+        <input type="text" id="task-title" placeholder="例：Instagram投稿の作成">
+      </div>
+      <div class="form-group">
+        <label for="task-desc">詳細メモ</label>
+        <textarea id="task-desc" placeholder="詳細や補足事項を入力…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="task-category">カテゴリ</label>
+          <select id="task-category">
+            <option value="SNS">SNS</option>
+            <option value="広告">広告</option>
+            <option value="コンテンツ">コンテンツ</option>
+            <option value="イベント">イベント</option>
+            <option value="メール">メール</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="task-priority">優先度</label>
+          <select id="task-priority">
+            <option value="高">高</option>
+            <option value="中" selected>中</option>
+            <option value="低">低</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="task-status">ステータス</label>
+          <select id="task-status">
+            <option value="未着手">未着手</option>
+            <option value="進行中">進行中</option>
+            <option value="完了">完了</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="task-due">期限日</label>
+          <input type="date" id="task-due">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="btn-cancel">キャンセル</button>
+      <button class="btn-primary" id="btn-save">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>タスクを削除しますか？</h3>
+    <p>この操作は取り消せません。</p>
+    <div class="confirm-btns">
+      <button class="btn-secondary" id="btn-confirm-cancel">キャンセル</button>
+      <button class="btn-danger" id="btn-confirm-ok">削除する</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  /* ── Data Layer ── */
+  const STORAGE_KEY = 'marketing_tasks';
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch { return []; }
+  }
+  function save(tasks) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }
+  function genId() {
+    return crypto.randomUUID ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  /* ── State ── */
+  let state = {
+    tasks: load(),
+    filterCat: '',
+    filterStatus: '',
+    filterPriority: '',
+    search: '',
+    sort: 'due',
+  };
+
+  /* ── Seed data (first launch) ── */
+  if (state.tasks.length === 0) {
+    const t = today();
+    state.tasks = [
+      { id: genId(), title: 'Instagram用バナー制作', description: '新商品ローンチ向けのビジュアルを3種類作成する', category: 'SNS', priority: '高', status: '進行中', dueDate: t, createdAt: new Date().toISOString() },
+      { id: genId(), title: 'メールマガジン原稿作成', description: '5月号の会員向けニュースレター。件名・本文・CTA確認', category: 'メール', priority: '中', status: '未着手', dueDate: '', createdAt: new Date().toISOString() },
+      { id: genId(), title: 'Google広告キャンペーン設定', description: 'キーワードリスト・入札戦略の見直し。予算は先月比+10%', category: '広告', priority: '中', status: '未着手', dueDate: '', createdAt: new Date().toISOString() },
+    ];
+    save(state.tasks);
+  }
+
+  /* ── Priority sort order ── */
+  const PRI_ORDER = { '高': 0, '中': 1, '低': 2 };
+  const STA_ORDER = { '進行中': 0, '未着手': 1, '完了': 2 };
+
+  /* ── Filter + Sort ── */
+  function filtered() {
+    let list = [...state.tasks];
+    if (state.filterCat)      list = list.filter(t => t.category === state.filterCat);
+    if (state.filterStatus)   list = list.filter(t => t.status   === state.filterStatus);
+    if (state.filterPriority) list = list.filter(t => t.priority === state.filterPriority);
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      list = list.filter(t => t.title.toLowerCase().includes(q) || t.description.toLowerCase().includes(q));
+    }
+    list.sort((a, b) => {
+      if (state.sort === 'due') {
+        if (!a.dueDate && !b.dueDate) return 0;
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      }
+      if (state.sort === 'priority') return PRI_ORDER[a.priority] - PRI_ORDER[b.priority];
+      if (state.sort === 'status')   return STA_ORDER[a.status]   - STA_ORDER[b.status];
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+    return list;
+  }
+
+  /* ── Render ── */
+  function render() {
+    const list = filtered();
+    const now  = today();
+
+    // Summary
+    document.getElementById('sum-all').textContent   = state.tasks.length;
+    document.getElementById('sum-wip').textContent   = state.tasks.filter(t => t.status === '進行中').length;
+    document.getElementById('sum-today').textContent = state.tasks.filter(t => t.dueDate === now).length;
+    document.getElementById('sum-done').textContent  = state.tasks.filter(t => t.status === '完了').length;
+
+    // Count
+    document.getElementById('task-count').textContent = `${list.length}件`;
+
+    const container = document.getElementById('task-list');
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg viewBox="0 0 56 56" fill="none"><rect x="8" y="10" width="40" height="36" rx="5" stroke="currentColor" stroke-width="2"/><path d="M18 22h20M18 30h14M18 38h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <div>タスクが見つかりません</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(t => {
+      const isOverdue = t.dueDate && t.dueDate < now && t.status !== '完了';
+      const dueTxt = t.dueDate
+        ? (t.dueDate === now ? '本日' : formatDate(t.dueDate))
+        : '';
+      return `
+        <div class="task-card priority-${t.priority} status-${t.status}" data-id="${t.id}">
+          <input type="checkbox" class="task-checkbox" ${t.status === '完了' ? 'checked' : ''} data-id="${t.id}" title="完了にする">
+          <div class="task-body">
+            <div class="task-title">${esc(t.title)}</div>
+            ${t.description ? `<div class="task-desc">${esc(t.description)}</div>` : ''}
+            <div class="task-meta">
+              <span class="badge badge-cat-${t.category}">${t.category}</span>
+              <span class="badge badge-pri-${t.priority}">${t.priority}優先</span>
+              <span class="badge badge-status-${t.status}">${t.status}</span>
+              ${dueTxt ? `<span class="due-date ${isOverdue ? 'overdue' : ''}">
+                <svg viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 1v2M8 1v2M1 5h10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                ${isOverdue ? '⚠ ' : ''}${dueTxt}
+              </span>` : ''}
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn-icon" title="編集" onclick="openEdit('${t.id}')">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M10.5 2l2.5 2.5-7 7L3 12l.5-3 7-7z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn-icon delete" title="削除" onclick="confirmDelete('${t.id}')">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 4h9M5.5 4V3h4v1M5.5 7v4M9.5 7v4M4 4l.5 7.5h6L11 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+
+    // Checkbox toggle
+    container.querySelectorAll('.task-checkbox').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const id = cb.dataset.id;
+        const task = state.tasks.find(t => t.id === id);
+        if (task) {
+          task.status = cb.checked ? '完了' : '未着手';
+          save(state.tasks);
+          render();
+          showToast(cb.checked ? '完了にしました' : '未着手に戻しました');
+        }
+      });
+    });
+  }
+
+  function formatDate(str) {
+    const d = new Date(str + 'T00:00:00');
+    return `${d.getMonth()+1}/${d.getDate()}`;
+  }
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── Modal ── */
+  let editingId = null;
+
+  function openNew() {
+    editingId = null;
+    document.getElementById('modal-title').textContent = '新規タスク';
+    document.getElementById('task-id').value = '';
+    document.getElementById('task-title').value = '';
+    document.getElementById('task-desc').value = '';
+    document.getElementById('task-category').value = 'SNS';
+    document.getElementById('task-priority').value = '中';
+    document.getElementById('task-status').value = '未着手';
+    document.getElementById('task-due').value = '';
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('task-title').focus();
+  }
+
+  function openEdit(id) {
+    const task = state.tasks.find(t => t.id === id);
+    if (!task) return;
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'タスクを編集';
+    document.getElementById('task-id').value = task.id;
+    document.getElementById('task-title').value = task.title;
+    document.getElementById('task-desc').value = task.description;
+    document.getElementById('task-category').value = task.category;
+    document.getElementById('task-priority').value = task.priority;
+    document.getElementById('task-status').value = task.status;
+    document.getElementById('task-due').value = task.dueDate || '';
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('task-title').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+
+  function saveTask() {
+    const title = document.getElementById('task-title').value.trim();
+    if (!title) {
+      document.getElementById('task-title').focus();
+      document.getElementById('task-title').style.borderColor = 'var(--high)';
+      setTimeout(() => document.getElementById('task-title').style.borderColor = '', 1500);
+      return;
+    }
+    const data = {
+      title,
+      description: document.getElementById('task-desc').value.trim(),
+      category:    document.getElementById('task-category').value,
+      priority:    document.getElementById('task-priority').value,
+      status:      document.getElementById('task-status').value,
+      dueDate:     document.getElementById('task-due').value,
+    };
+
+    if (editingId) {
+      const idx = state.tasks.findIndex(t => t.id === editingId);
+      if (idx !== -1) state.tasks[idx] = { ...state.tasks[idx], ...data };
+      showToast('タスクを更新しました');
+    } else {
+      state.tasks.unshift({ id: genId(), createdAt: new Date().toISOString(), ...data });
+      showToast('タスクを追加しました');
+    }
+    save(state.tasks);
+    closeModal();
+    render();
+  }
+
+  /* ── Delete ── */
+  let deleteTargetId = null;
+
+  function confirmDelete(id) {
+    deleteTargetId = id;
+    document.getElementById('confirm-overlay').classList.add('open');
+  }
+
+  document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+    if (deleteTargetId) {
+      state.tasks = state.tasks.filter(t => t.id !== deleteTargetId);
+      save(state.tasks);
+      render();
+      showToast('タスクを削除しました');
+    }
+    deleteTargetId = null;
+    document.getElementById('confirm-overlay').classList.remove('open');
+  });
+  document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+    deleteTargetId = null;
+    document.getElementById('confirm-overlay').classList.remove('open');
+  });
+
+  /* ── Toast ── */
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* ── Chip filter helper ── */
+  function bindChips(containerId, stateKey) {
+    const cont = document.getElementById(containerId);
+    cont.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        cont.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        state[stateKey] = chip.dataset.value;
+        render();
+      });
+    });
+  }
+
+  /* ── Events ── */
+  document.getElementById('btn-new').addEventListener('click', openNew);
+  document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+  document.getElementById('btn-cancel').addEventListener('click', closeModal);
+  document.getElementById('btn-save').addEventListener('click', saveTask);
+
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+
+  document.getElementById('search').addEventListener('input', e => {
+    state.search = e.target.value;
+    render();
+  });
+
+  document.getElementById('sort').addEventListener('change', e => {
+    state.sort = e.target.value;
+    render();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal();
+      document.getElementById('confirm-overlay').classList.remove('open');
+    }
+  });
+
+  bindChips('filter-category', 'filterCat');
+  bindChips('filter-status',   'filterStatus');
+  bindChips('filter-priority', 'filterPriority');
+
+  /* ── Initial render ── */
+  render();
+</script>
+</body>
+</html>
